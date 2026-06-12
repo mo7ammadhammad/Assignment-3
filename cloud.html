@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Firebase Notes App</title>
+
+  <style>
+
+    body{
+      font-family: Arial, sans-serif;
+      background:#f4f6f9;
+      display:flex;
+      justify-content:center;
+      margin-top:50px;
+    }
+
+    .container{
+      width:420px;
+      background:white;
+      padding:20px;
+      border-radius:12px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h2{
+      text-align:center;
+      margin-bottom:20px;
+    }
+
+    input{
+      width:100%;
+      padding:10px;
+      margin-bottom:10px;
+      border:1px solid #ddd;
+      border-radius:8px;
+      box-sizing:border-box;
+    }
+
+    button{
+      border:none;
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      color:white;
+      transition:0.3s;
+    }
+
+    button:hover{
+      opacity:0.9;
+    }
+
+    .add-btn{
+      width:100%;
+      background:#4CAF50;
+      margin-bottom:15px;
+    }
+
+    .update-btn{
+      width:100%;
+      background:#ff9800;
+      margin-bottom:15px;
+      display:none;
+    }
+
+    .edit-btn{
+      background:#2196F3;
+      margin-right:5px;
+    }
+
+    .delete-btn{
+      background:#f44336;
+    }
+
+    ul{
+      padding:0;
+    }
+
+    li{
+      list-style:none;
+      background:#f9f9f9;
+      padding:12px;
+      border-radius:8px;
+      margin-bottom:10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    .note-text{
+      flex:1;
+      margin-right:10px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>Notes App</h2>
+
+  <input type="text" id="title" placeholder="Enter title">
+
+  <input type="text" id="content" placeholder="Enter content">
+
+  <button class="add-btn" id="addBtn" onclick="addNote()">
+    Add Note
+  </button>
+
+  <button class="update-btn" id="updateBtn" onclick="updateNote()">
+    Update Note
+  </button>
+
+  <ul id="list"></ul>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+
+
+from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    getDocs,
+    updateDoc,
+    deleteDoc,
+    doc
+  }
+  from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
+
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAaVbYvEaaTTkoWGR2Kc_81IBaOUNCE9zM",
+  authDomain: "notesapp-a15eb.firebaseapp.com",
+  projectId: "notesapp-a15eb",
+  storageBucket: "notesapp-a15eb.firebasestorage.app",
+  messagingSenderId: "302349714583",
+  appId: "1:302349714583:web:2587f16195e4236879d5d2",
+  measurementId: "G-D9KR4H29KY"
+};
+
+const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  let editId = null;
+
+  // CREATE
+  window.addNote = async function(){
+
+    const title = document.getElementById("title").value;
+    const content = document.getElementById("content").value;
+
+    if(title === "" || content === ""){
+      alert("Please fill all fields");
+      return;
+    }
+
+    await addDoc(collection(db, "notes"), {
+      title: title,
+      content: content
+    });
+
+    clearInputs();
+
+    loadNotes();
+  }
+
+  // read
+  async function loadNotes(){
+
+    const querySnapshot = await getDocs(collection(db, "notes"));
+
+    const list = document.getElementById("list");
+
+    list.innerHTML = "";
+
+    querySnapshot.forEach((docSnap) => {
+
+      const data = docSnap.data();
+
+      const li = document.createElement("li");
+
+      li.innerHTML = `
+        <span class="note-text">
+          <strong>${data.title}</strong><br>
+          ${data.content}
+        </span>
+
+        <div>
+          <button class="edit-btn"
+            onclick="editNote(
+              '${docSnap.id}',
+              \`${data.title}\`,
+              \`${data.content}\`
+            )">
+            Edit
+          </button>
+
+          <button class="delete-btn"
+            onclick="deleteNote('${docSnap.id}')">
+            Delete
+          </button>
+        </div>
+      `;
+
+      list.appendChild(li);
+
+    });
+  }
+
+  // OPEN EDIT MODE
+  window.editNote = function(id, title, content){
+
+    document.getElementById("title").value = title;
+    document.getElementById("content").value = content;
+
+    editId = id;
+
+    document.getElementById("addBtn").style.display = "none";
+    document.getElementById("updateBtn").style.display = "block";
+  }
+
+  // UPDATE
+  window.updateNote = async function(){
+
+    const title = document.getElementById("title").value;
+    const content = document.getElementById("content").value;
+
+    if(title === "" || content === ""){
+      alert("Please fill all fields");
+      return;
+    }
+
+    const ref = doc(db, "notes", editId);
+
+    await updateDoc(ref, {
+      title: title,
+      content: content
+    });
+
+    clearInputs();
+
+    document.getElementById("addBtn").style.display = "block";
+    document.getElementById("updateBtn").style.display = "none";
+
+    editId = null;
+
+    loadNotes();
+  }
+
+  // DELETE
+  window.deleteNote = async function(id){
+
+    const confirmDelete = confirm("Delete this note?");
+
+    if(!confirmDelete) return;
+
+    await deleteDoc(doc(db, "notes", id));
+
+    loadNotes();
+  }
+
+  // CLEAR INPUTS
+  function clearInputs(){
+    document.getElementById("title").value = "";
+    document.getElementById("content").value = "";
+
+  }
+
+  // LOAD NOTES
+  loadNotes();
+
+</script>
+
+</body>
+</html>
