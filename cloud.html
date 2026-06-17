@@ -118,23 +118,19 @@
 </div>
 
 <script type="module">
-
 import { initializeApp }
-
-
 from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
 
-  import {
-    getFirestore,
-    collection,
-    addDoc,
-    getDocs,
-    updateDoc,
-    deleteDoc,
-    doc
-  }
-  from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
-
+import {
+  getFirestore,
+  addDoc,
+  getDocs,
+  updateDoc,
+  deleteDoc,
+  doc,
+  collection
+}
+from "https://www.gstatic.com/firebasejs/12.12.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAaVbYvEaaTTkoWGR2Kc_81IBaOUNCE9zM",
@@ -147,9 +143,9 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+const db = getFirestore(app);
 
-  let editId = null;
+let editId = null;
 
   // CREATE
   window.addNote = async function(){
@@ -161,14 +157,12 @@ const app = initializeApp(firebaseConfig);
       alert("Please fill all fields");
       return;
     }
-
     await addDoc(collection(db, "notes"), {
       title: title,
       content: content
     });
 
     clearInputs();
-
     loadNotes();
   }
 
@@ -180,6 +174,7 @@ const app = initializeApp(firebaseConfig);
     const list = document.getElementById("list");
 
     list.innerHTML = "";
+
 
     querySnapshot.forEach((docSnap) => {
 
@@ -215,12 +210,11 @@ const app = initializeApp(firebaseConfig);
     });
   }
 
-  // OPEN EDIT MODE
+  //EDIT 
   window.editNote = function(id, title, content){
 
     document.getElementById("title").value = title;
     document.getElementById("content").value = content;
-
     editId = id;
 
     document.getElementById("addBtn").style.display = "none";
@@ -229,10 +223,8 @@ const app = initializeApp(firebaseConfig);
 
   // UPDATE
   window.updateNote = async function(){
-
     const title = document.getElementById("title").value;
     const content = document.getElementById("content").value;
-
     if(title === "" || content === ""){
       alert("Please fill all fields");
       return;
@@ -267,14 +259,12 @@ const app = initializeApp(firebaseConfig);
     loadNotes();
   }
 
-  // CLEAR INPUTS
   function clearInputs(){
     document.getElementById("title").value = "";
     document.getElementById("content").value = "";
 
   }
 
-  // LOAD NOTES
   loadNotes();
 
 </script>
